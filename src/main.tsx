@@ -10,7 +10,9 @@ type DashboardMetrics = {
 };
 
 type DashboardSummary = {
-  metrics: DashboardMetrics;
+  data_available?: boolean;
+  message?: string;
+  metrics?: DashboardMetrics;
 };
 
 const pageStyle = {
@@ -32,7 +34,8 @@ function Dashboard() {
       if (!response.ok) {
         throw new Error(`Dashboard request failed (${response.status})`);
       }
-      setSummary((await response.json()) as DashboardSummary);
+      const result = (await response.json()) as DashboardSummary;
+      setSummary(result);
     } catch (reason) {
       if (reason instanceof Error && reason.name === 'AbortError') return;
       setError(reason instanceof Error ? reason.message : 'Unable to load dashboard data.');
@@ -82,6 +85,24 @@ function Dashboard() {
             <button type="button" onClick={() => void loadSummary()}>
               Retry
             </button>
+          </section>
+        ) : summary && summary.data_available === false ? (
+          <section
+            role="status"
+            style={{
+              marginTop: 32,
+              padding: 20,
+              border: '1px solid #f59e0b',
+              borderRadius: 12,
+              background: '#fffbeb',
+              color: '#92400e',
+            }}
+          >
+            <h2 style={{margin: '0 0 8px', fontSize: 18}}>Invoice data is not connected</h2>
+            <p style={{margin: 0}}>
+              {summary.message ??
+                'The dashboard is online, but it cannot load metrics until a backend data source is configured.'}
+            </p>
           </section>
         ) : metrics ? (
           <section
